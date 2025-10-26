@@ -113,6 +113,45 @@ func (c *Client) Trades(ctx context.Context, opts ...TradeQueryOption) (*TradesR
 	return &data, nil
 }
 
+// Conversations retrieves the most recent LLM conversations and their signals.
+func (c *Client) Conversations(ctx context.Context) (*ConversationsResponse, error) {
+	if ctx == nil {
+		ctx = context.Background()
+	}
+
+	endpoint, err := c.endpoint("/conversations", url.Values{})
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequestWithContext(ctx, http.MethodGet, endpoint, nil)
+	if err != nil {
+		return nil, err
+	}
+
+	resp, err := c.httpClient.Do(req)
+	if err != nil {
+		return nil, err
+	}
+	defer resp.Body.Close()
+
+	if resp.StatusCode != http.StatusOK {
+		body, _ := io.ReadAll(io.LimitReader(resp.Body, 2048))
+		return nil, fmt.Errorf("nof1api: unexpected status %d: %s", resp.StatusCode, string(body))
+	}
+
+	payload, err := io.ReadAll(resp.Body)
+	if err != nil {
+		return nil, err
+	}
+
+	var data ConversationsResponse
+	if err := json.Unmarshal(payload, &data); err != nil {
+		return nil, err
+	}
+	return &data, nil
+}
+
 // LastMarker returns only the latest hourly marker value.
 func (c *Client) LastMarker(ctx context.Context) (int, error) {
 	resp, err := c.AccountTotals(ctx)

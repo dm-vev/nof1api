@@ -112,6 +112,45 @@ func TestClientTrades(t *testing.T) {
 	}
 }
 
+func TestClientConversations(t *testing.T) {
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.Path != "/conversations" {
+			t.Fatalf("unexpected path %s", r.URL.Path)
+		}
+		resp := ConversationsResponse{
+			Conversations: []Conversation{
+				{
+					ID:      "conv-1",
+					ModelID: "gpt-5",
+					LLMResponse: map[string]ConversationSignal{
+						"BTC": {Coin: "BTC", Signal: "hold"},
+					},
+				},
+			},
+		}
+		if err := json.NewEncoder(w).Encode(resp); err != nil {
+			t.Fatalf("encode response: %v", err)
+		}
+	}))
+	defer server.Close()
+
+	client := NewClient(
+		WithBaseURL(server.URL),
+		WithHTTPClient(server.Client()),
+	)
+
+	resp, err := client.Conversations(context.Background())
+	if err != nil {
+		t.Fatalf("Conversations returned error: %v", err)
+	}
+	if len(resp.Conversations) != 1 {
+		t.Fatalf("expected 1 conversation, got %d", len(resp.Conversations))
+	}
+	if _, ok := resp.Conversations[0].LLMResponse["BTC"]; !ok {
+		t.Fatalf("expected BTC signal in response")
+	}
+}
+
 func TestClientLastMarker(t *testing.T) {
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		json.NewEncoder(w).Encode(Response{LastHourlyMarkerRead: 42})

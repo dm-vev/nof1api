@@ -1,6 +1,6 @@
 # nof1api
 
-Go SDK for the [nof1.ai](https://nof1.ai) account totals and trades endpoints.  
+Go SDK for the [nof1.ai](https://nof1.ai) account totals, trades and conversations endpoints.  
 It wraps the public API into typed models, request helpers, filters and ready-to-run examples so that you can build dashboards, automations or CLI tooling in minutes.
 
 ## Installation
@@ -40,6 +40,14 @@ func main() {
 	}
 	for _, trade := range nof1api.FilterTrades(tradesResp.Trades, nof1api.TradeNetPnLAtLeast(100)) {
 		fmt.Printf("%s %s %.2f USD\n", trade.ModelID, trade.Symbol, trade.RealizedNetPnL)
+	}
+
+	conversationsResp, err := client.Conversations(context.Background())
+	if err != nil {
+		panic(err)
+	}
+	for _, conv := range conversationsResp.Conversations {
+		fmt.Printf("%s skill=%s signals=%d\n", conv.ID, conv.Skill, len(conv.LLMResponse))
 	}
 }
 ```

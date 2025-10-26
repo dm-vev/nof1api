@@ -73,3 +73,34 @@ func ExampleClient_Trades() {
 	// Output:
 	// alpha BTC long
 }
+
+func ExampleClient_Conversations() {
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		json.NewEncoder(w).Encode(nof1api.ConversationsResponse{
+			Conversations: []nof1api.Conversation{
+				{
+					ID:         "conv-1",
+					ModelID:    "alpha",
+					Skill:      "swing",
+					UserPrompt: "latest signals",
+					LLMResponse: map[string]nof1api.ConversationSignal{
+						"BTC": {Coin: "BTC", Signal: "hold"},
+					},
+				},
+			},
+		})
+	}))
+	defer server.Close()
+
+	client := nof1api.NewClient(
+		nof1api.WithBaseURL(server.URL),
+		nof1api.WithHTTPClient(server.Client()),
+	)
+
+	resp, _ := client.Conversations(context.Background())
+	for _, conversation := range resp.Conversations {
+		fmt.Println(conversation.ID, len(conversation.LLMResponse))
+	}
+	// Output:
+	// conv-1 1
+}

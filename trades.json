@@ -1,0 +1,39 @@
+{
+  "trades": [
+    {
+      "id": "fixture-1",
+      "trade_id": "trade-1",
+      "model_id": "alpha",
+      "trade_type": "long",
+      "side": "buy",
+      "symbol": "BTC",
+      "quantity": 0.5,
+      "entry_sz": 10,
+      "exit_sz": 10,
+      "entry_price": 100,
+      "exit_price": 120,
+      "entry_time": 0,
+      "exit_time": 1,
+      "entry_human_time": "2024-01-01T00:00:00Z",
+      "exit_human_time": "2024-01-01T01:00:00Z",
+      "entry_oid": 1,
+      "exit_oid": 2,
+      "entry_tid": 3,
+      "exit_tid": 4,
+      "entry_crossed": false,
+      "exit_crossed": false,
+      "entry_commission_dollars": 0.1,
+      "exit_commission_dollars": 0.1,
+      "total_commission_dollars": 0.2,
+      "entry_closed_pnl": 5,
+      "exit_closed_pnl": 5,
+      "realized_gross_pnl": 10,
+      "realized_net_pnl": 9.8,
+      "entry_liquidation": null,
+      "exit_liquidation": null,
+      "exit_plan": null,
+      "confidence": 0.5,
+      "leverage": 2
+    }
+  ]
+}
