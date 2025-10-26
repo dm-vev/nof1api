@@ -49,3 +49,27 @@ func ExampleFilterAccounts() {
 	// Output:
 	// beta
 }
+
+func ExampleClient_Trades() {
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		json.NewEncoder(w).Encode(nof1api.TradesResponse{
+			Trades: []nof1api.Trade{
+				{ModelID: "alpha", Symbol: "BTC", RealizedNetPnL: 42.5, Side: "long"},
+			},
+		})
+	}))
+	defer server.Close()
+
+	client := nof1api.NewClient(
+		nof1api.WithBaseURL(server.URL),
+		nof1api.WithHTTPClient(server.Client()),
+	)
+
+	resp, _ := client.Trades(context.Background())
+	winners := nof1api.FilterTrades(resp.Trades, nof1api.TradeNetPnLAtLeast(10))
+	for _, trade := range winners {
+		fmt.Println(trade.ModelID, trade.Symbol, trade.Side)
+	}
+	// Output:
+	// alpha BTC long
+}

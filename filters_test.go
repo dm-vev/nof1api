@@ -32,3 +32,24 @@ func TestFilterPositions(t *testing.T) {
 		t.Fatal("expected BTC to pass filters")
 	}
 }
+
+func TestFilterTrades(t *testing.T) {
+	trades := []Trade{
+		{ModelID: "alpha", Symbol: "BTC", Side: "long", RealizedNetPnL: 50},
+		{ModelID: "beta", Symbol: "ETH", Side: "short", RealizedNetPnL: -10},
+	}
+
+	filtered := FilterTrades(trades,
+		TradeModelIDEquals("alpha"),
+		TradeSymbolEquals("BTC"),
+		TradeSideEquals("long"),
+		TradeNetPnLAtLeast(10),
+	)
+
+	if len(filtered) != 1 {
+		t.Fatalf("expected 1 trade, got %d", len(filtered))
+	}
+	if filtered[0].Symbol != "BTC" {
+		t.Fatalf("unexpected symbol %s", filtered[0].Symbol)
+	}
+}

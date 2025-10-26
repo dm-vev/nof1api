@@ -77,6 +77,41 @@ func TestClientAccountTotalsByModel(t *testing.T) {
 	}
 }
 
+func TestClientTrades(t *testing.T) {
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.Path != "/trades" {
+			t.Fatalf("unexpected path %s", r.URL.Path)
+		}
+		if got := r.URL.Query().Get("model_id"); got != "gpt-5" {
+			t.Fatalf("expected model query, got %s", got)
+		}
+		if got := r.URL.Query().Get("limit"); got != "5" {
+			t.Fatalf("expected limit 5, got %s", got)
+		}
+		resp := TradesResponse{Trades: []Trade{{ID: "trade-1", ModelID: "gpt-5"}}}
+		if err := json.NewEncoder(w).Encode(resp); err != nil {
+			t.Fatalf("encode response: %v", err)
+		}
+	}))
+	defer server.Close()
+
+	client := NewClient(
+		WithBaseURL(server.URL),
+		WithHTTPClient(server.Client()),
+	)
+
+	resp, err := client.Trades(context.Background(), WithTradeModelID("gpt-5"), WithTradeLimit(5))
+	if err != nil {
+		t.Fatalf("Trades returned error: %v", err)
+	}
+	if len(resp.Trades) != 1 {
+		t.Fatalf("expected 1 trade, got %d", len(resp.Trades))
+	}
+	if resp.Trades[0].ModelID != "gpt-5" {
+		t.Fatalf("unexpected model %s", resp.Trades[0].ModelID)
+	}
+}
+
 func TestClientLastMarker(t *testing.T) {
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		json.NewEncoder(w).Encode(Response{LastHourlyMarkerRead: 42})
